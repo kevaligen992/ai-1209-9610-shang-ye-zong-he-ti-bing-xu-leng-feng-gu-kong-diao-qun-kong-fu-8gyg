@@ -18,6 +18,11 @@ PYTHONPATH=src python3 -m icestorage_chiller_inv.cli demo
 PYTHONPATH=src python3 -m icestorage_chiller_inv.cli bench --items 400
 PYTHONPATH=src python3 -m icestorage_chiller_inv.cli fault-replay
 
+# 2b. Tariff publication verification gate: 400 records <= 120ms / 3MiB,
+#     split-report parity, TTL/lock/batch-fingerprint validity, trial ledger replay
+PYTHONPATH=src python3 -m icestorage_chiller_inv.cli verify-bench --items 400
+PYTHONPATH=src python3 -m icestorage_chiller_inv.cli release-replay
+
 # 3. Start local stdlib HTTP API server
 PYTHONPATH=src python3 -m icestorage_chiller_inv.cli serve --host 0.0.0.0 --port 8000
 ```
@@ -39,9 +44,10 @@ This system guarantees:
 - `src/icestorage_chiller_inv/ice_ton_reducer/` — Deterministic canonical key folding, split-precision accumulation, and signed shard retraction.
 - `src/icestorage_chiller_inv/load_decay_accum/` — Chiller load model gradient accumulation, exponent-scaled norm clipping, and tariff-coupled decay updates.
 - `src/icestorage_chiller_inv/tariff_drift_guard/` — Peak/flat/valley anomaly gating, overflow-safe thermal spike damping, and stale tariff-version fence.
-- `src/icestorage_chiller_inv/bms_snapshot_wal/` — SQLite WAL snapshot store, `BEGIN IMMEDIATE` optimistic locking, idempotency ledger, and version rollback.
+- `src/icestorage_chiller_inv/bms_snapshot_wal/` — SQLite WAL snapshot store, `BEGIN IMMEDIATE` optimistic locking, idempotency ledger, cross-version cold-tonnage ledger view, and version rollback.
 - `src/icestorage_chiller_inv/chill_order_probe/` — Permutation, batch-split, extreme-scale parity verifier, and `O(N)` memory/latency probe.
-- `src/icestorage_chiller_inv/coordinator.py` — End-to-end calibration orchestration and cross-module rollback propagation.
+- `src/icestorage_chiller_inv/tariff_release/` — Tariff publication verification gate: order/split-invariant release conclusions, verification records bound to lock revision/active version/batch fingerprint with TTL and rollback/supersession adjudication, isolated trial calibration ledger with explicit release, and the 400-record/120ms/3MiB SLA probe. Compatibility facades: `tariff_verification`, `tariff_publication`, `tariff_publish_gate`, `tariff_release_verifier`.
+- `src/icestorage_chiller_inv/coordinator.py` — End-to-end calibration orchestration, gated tariff release, trial/release flow, and cross-module rollback propagation.
 - `src/icestorage_chiller_inv/http_api.py` — `ThreadingHTTPServer` diagnostic and calibration HTTP JSON service.
 - `src/icestorage_chiller_inv/cli.py` — Command-line runner (`demo`, `bench`, `fault-replay`, `serve`).
 

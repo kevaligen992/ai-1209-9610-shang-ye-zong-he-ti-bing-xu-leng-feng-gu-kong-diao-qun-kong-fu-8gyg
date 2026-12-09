@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from .contracts import (
     CommitReceipt,
+    LedgerEntry,
+    LedgerSummary,
+    LedgerVersionTotal,
     OptimisticLockError,
     RetractionReceipt,
     RollbackReceipt,
@@ -16,6 +19,9 @@ from .service import BmsSnapshotWalService
 __all__ = [
     "BmsSnapshotWalService",
     "CommitReceipt",
+    "LedgerEntry",
+    "LedgerSummary",
+    "LedgerVersionTotal",
     "OptimisticLockError",
     "RetractionReceipt",
     "RollbackReceipt",

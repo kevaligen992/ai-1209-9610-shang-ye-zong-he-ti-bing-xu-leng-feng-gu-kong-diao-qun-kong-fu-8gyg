@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Tuple
 
 from icestorage_chiller_inv.load_decay_accum.contracts import LoadModelParams
 from icestorage_chiller_inv.tariff_drift_guard.contracts import TariffSchedule
@@ -78,3 +79,42 @@ class WalAuditEntry:
     lock_rev: int
     detail_json: str
     created_at: float
+
+
+@dataclass(frozen=True)
+class LedgerEntry:
+    """One posted shard ledger row with its parsed cooling-tonnage amount."""
+
+    tariff_version: int
+    shard_id: str
+    zone_key: str
+    status: str
+    cooling_rt: float
+    zone_digest: str
+    commit_rev: int
+
+
+@dataclass(frozen=True)
+class LedgerVersionTotal:
+    """Per-tariff-version ledger totals so historical posted cold tons stay visible."""
+
+    tariff_version: int
+    committed_shards: int
+    committed_cooling_rt: float
+    retracted_shards: int
+    retracted_cooling_rt: float
+    rolled_back_shards: int
+    rolled_back_cooling_rt: float
+
+
+@dataclass(frozen=True)
+class LedgerSummary:
+    """Cross-version accounting summary of every posted cooling-tonnage shard."""
+
+    total_committed_shards: int
+    total_committed_cooling_rt: float
+    total_retracted_shards: int
+    total_retracted_cooling_rt: float
+    total_rolled_back_shards: int
+    total_rolled_back_cooling_rt: float
+    versions: Tuple[LedgerVersionTotal, ...]
